@@ -116,7 +116,8 @@
     <div v-if="state.trailer" class="col-xl-6">
       <div class="card film-item-no-hover">
         <div class="card-body" style="min-height: 350px">
-          <iframe :src="state.trailer" style="width: 100%; height:100%" />
+          <iframe :src="state.trailer" :title="`Trailer: ${state.greekTitle}`" style="width: 100%; height:100%"
+            allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen />
         </div>
       </div>
     </div>
