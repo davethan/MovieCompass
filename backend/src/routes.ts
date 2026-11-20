@@ -4,7 +4,7 @@ import { isFilmyUrl } from './tools.js';
 import { cached } from './cache.js';
 import {
     getAthinoramaSpecials,
-    getUpcomingLinks,
+    getUpcomingMovies,
     getUpcomingFilmDetails
 } from './scraping/scrapingActions.js';
 import { waitForCurrentRun } from './scraping/cron.js'
@@ -81,11 +81,11 @@ router.get("/athinoramaSpecials", async (req: Request, res: Response) => {
     }
 });
 
-// Fetches all upcoming film links
+// Fetches the upcoming films from the filmy.gr release table (each with its film page url, if any)
 router.get("/filmyUpcomingLinksAndBriefFilms", async (req: Request, res: Response) => {
     try {
-        const { links, briefMovies } = await cached('filmyUpcomingLinks', getUpcomingLinks);
-        res.status(200).send({ links, briefMovies });
+        const briefMovies = await cached('filmyUpcomingMovies', getUpcomingMovies);
+        res.status(200).send({ briefMovies });
     } catch (error) {
         console.error(error);
         res.status(500).send("Failed");

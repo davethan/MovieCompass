@@ -145,6 +145,24 @@ a,
   width: 2rem;
 }
 
+.upcoming-group-header {
+  padding-top: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--gray);
+}
+
+// filmy.gr posters are 150x222, so they're kept small to stay sharp
+.upcoming-poster {
+  width: 75px;
+  height: 111px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
 .placeholder-specialEvent {
   height: 70px;
 }

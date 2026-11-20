@@ -25,66 +25,58 @@
       </div>
     </template>
 
-    <template v-if="upcomingStore.UPCOMING.length">
-      <div v-if="upcomingStore.loadingUpcoming" class="col-sm-6 col-md-6 col-lg-3 placeholder-upcomingMovie">
-        <div class="placeholder-glow h-100 w-100">
-          <span class="placeholder h-100 rounded-2 col-12"></span>
+    <!-- One section per premiere date (filmy.gr releases are on Thursdays, so one per cinema week) -->
+    <div class="col-12" v-for="group in upcomingGroups" :key="group.premiere">
+      <div class="upcoming-group-header d-flex flex-wrap align-items-baseline column-gap-3 row-gap-1 mb-3">
+        <h3 class="text-primary m-0">{{ group.title }}</h3>
+        <span class="text-secondary">{{ group.relative }}</span>
+        <div class="tag-outlined ms-auto">
+          {{ group.movies.length }} {{ group.movies.length > 1 ? 'ταινίες' : 'ταινία' }}
         </div>
       </div>
-      <div class="col-sm-6 col-md-6 col-lg-3" v-for="(upcomingMovie, i) in sortedUpcomingMovies" :key="i">
-        <template v-if="upcomingMovie.isBrief">
+      <div class="row g-3">
+        <div class="col-sm-6 col-md-6 col-lg-3" v-for="upcomingMovie in group.movies"
+          :key="upcomingMovie.url || upcomingMovie.greekTitle">
           <div class="card film-item-no-hover">
             <div class="card-header">
-              <div class="d-flex justify-content-between gap-2">
-                <h2 class="text-primary m-0">{{ upcomingMovie.greekTitle }}</h2>
+              <div class="d-flex gap-3">
+                <img v-if="upcomingMovie.posterUrl" :src="upcomingMovie.posterUrl" alt="" loading="lazy"
+                  referrerpolicy="no-referrer" class="upcoming-poster rounded-2" />
+                <div class="flex-grow-1 min-w-0">
+                  <h2 class="text-primary m-0">{{ upcomingMovie.greekTitle }}</h2>
+                  <div class="row g-2">
+                    <div class="col-12">{{ upcomingMovie.originalTitle }}</div>
+                    <div v-if="!upcomingMovie.isBrief"
+                      class="col-12 d-flex justify-content-start flex-wrap gap-1 align-items-center">
+                      <div v-if="upcomingMovie.duration" class="tag-outlined">
+                        {{ formatDuration(upcomingMovie.duration) }}
+                      </div>
+                      <div v-if="upcomingMovie.year" class="tag-outlined">{{ upcomingMovie.year }}</div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="row g-2">
-                <div class="col-12">{{ upcomingMovie.originalTitle }} </div>
+              <div v-if="upcomingMovie.tags?.length"
+                class="d-flex justify-content-start flex-wrap gap-1 align-items-center mt-2">
+                <div v-for="(tag, i) in upcomingMovie.tags" :key="i" class="tag-square">{{ tag }}</div>
               </div>
             </div>
             <div class="card-body">
-              <div>
+              <div v-if="upcomingMovie.directors">
                 <b>Σκηνοθεσία: </b> {{ upcomingMovie.directors }}
               </div>
-            </div>
-            <div class="card-footer">
-              Η πρεμιέρα δεν έχει ανακοινωθεί ακόμα.
-            </div>
-          </div>
-        </template>
-        <template v-else>
-          <div class="card film-item-no-hover">
-            <div class="card-header">
-              <div class="d-flex justify-content-between gap-2">
-                <h2 class="text-primary m-0">{{ upcomingMovie.greekTitle }}</h2>
-              </div>
-              <div class="row g-2">
-                <div class="col-12">{{ upcomingMovie.originalTitle }} </div>
-                <div class="col-12 d-flex justify-content-start flex-wrap gap-1 align-items-center">
-                  <div class="tag-outlined"> {{ formatDuration(upcomingMovie.duration) }} </div>
-                  <div class="tag-outlined">{{ upcomingMovie.year }} </div>
-                </div>
-                <div class="col-12 d-flex justify-content-start flex-wrap gap-1 align-items-center">
-                  <div v-for="(tag, i) in upcomingMovie.tags" :key="i" class="tag-square">{{ tag }}</div>
-                </div>
-              </div>
-            </div>
-            <div class="card-body">
-              <div>
-                <b>Σκηνοθεσία: </b> {{ upcomingMovie.directors }}
-              </div>
-              <div class="mt-4">
+              <div v-if="upcomingMovie.summary" class="mt-4">
                 {{ upcomingMovie.summary }}
               </div>
-            </div>
-            <div class="card-footer">
-              {{ upcomingMovie.premiere ? `Έρχεται στις ${upcomingMovie.premiere}` :
-                'Η πρεμιέρα δεν έχει ανακοινωθεί ακόμα.' }}
+              <div v-if="youtubeEmbedUrl(upcomingMovie.trailerUrl)" class="ratio ratio-16x9 mt-4">
+                <iframe :src="youtubeEmbedUrl(upcomingMovie.trailerUrl)" :title="`Trailer: ${upcomingMovie.greekTitle}`"
+                  loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen />
+              </div>
             </div>
           </div>
-        </template>
+        </div>
       </div>
-    </template>
+    </div>
 
     <template v-if="!upcomingStore.loadingUpcoming && !upcomingStore.UPCOMING.length">
       <div class="col-sm-6 col-md-6 col-lg-3">
@@ -104,16 +96,54 @@
 
 <script setup>
 import { onMounted, computed } from 'vue';
+import { differenceInCalendarDays, format, isThisYear, parse, startOfToday } from 'date-fns';
+import { el } from 'date-fns/locale';
 import { useUpcomingStore } from '@/stores/upcoming';
 import { formatDuration, sortByDate } from '@/tools/tools';
-import { cloneDeep } from 'lodash'
 
 const upcomingStore = useUpcomingStore();
 
-const sortedUpcomingMovies = computed(() => {
-  const upcomingMovies = cloneDeep(upcomingStore.UPCOMING);
-  if (!upcomingMovies.length) return [];
-  else return upcomingMovies.sort((movie1, movie2) => sortByDate(movie1.premiere, movie2.premiere));
+// A YouTube watch link ("youtube.com/watch?v=ID" or "youtu.be/ID") as an embed url that
+// plays in an iframe ("youtube.com/embed/ID"), or null if it has no video id.
+const youtubeEmbedUrl = (trailerUrl) => {
+  if (!trailerUrl) return null;
+  try {
+    const url = new URL(trailerUrl);
+    const id = url.hostname === 'youtu.be' ? url.pathname.slice(1) : url.searchParams.get('v');
+    return id ? `https://www.youtube.com/embed/${encodeURIComponent(id)}` : null;
+  } catch {
+    return null;
+  }
+};
+
+// "σήμερα", "αύριο", "σε 6 ημέρες", "σε 3 εβδομάδες", "σε 4 μήνες"
+const relativeDays = (date) => {
+  const days = differenceInCalendarDays(date, startOfToday());
+  if (days <= 0) return 'σήμερα';
+  if (days === 1) return 'αύριο';
+  if (days < 14) return `σε ${days} ημέρες`;
+  if (days < 60) return `σε ${Math.round(days / 7)} εβδομάδες`;
+  return `σε ${Math.round(days / 30)} μήνες`;
+};
+
+// The films grouped by premiere date, earliest first, e.g. { title: "Πέμπτη 26 Νοεμβρίου", relative: "σε 6 ημέρες" }
+const upcomingGroups = computed(() => {
+  const groups = new Map();
+  for (const movie of upcomingStore.UPCOMING) {
+    if (!groups.has(movie.premiere)) groups.set(movie.premiere, []);
+    groups.get(movie.premiere).push(movie);
+  }
+  return [...groups.entries()]
+    .sort(([premiere1], [premiere2]) => sortByDate(premiere1, premiere2))
+    .map(([premiere, movies]) => {
+      const date = parse(premiere, 'dd-MM-yyyy', new Date());
+      return {
+        premiere,
+        title: format(date, isThisYear(date) ? 'EEEE d MMMM' : 'EEEE d MMMM yyyy', { locale: el }),
+        relative: relativeDays(date),
+        movies,
+      };
+    });
 });
 
 onMounted(() => {

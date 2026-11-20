@@ -43,11 +43,14 @@ const convertGreekDate = (inputDate: string) :string => {
         'Νοεμβρίου': '11',
         'Δεκεμβρίου': '12'
     };
-    const [day, monthGreek, year] = inputDate.split(' ');
-    const monthNumber = greekMonths[monthGreek];
+    // Compare without case and accents, so "ΝΟΕΜΒΡΙΟΥ" and "ΜΑΪΟΥ" match too.
+    const normalize = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+    const [day, monthGreek = '', year] = inputDate.trim().split(/\s+/);
+    const monthKey = Object.keys(greekMonths).find(month => normalize(month) === normalize(monthGreek));
+    const monthNumber = monthKey && greekMonths[monthKey];
 
     if (!monthNumber) return '';
-    return `${day}-${monthNumber}-${year}`;
+    return `${day.padStart(2, '0')}-${monthNumber}-${year}`;
 };
 
 const parseDuration = (duration: string) :number|null => {
@@ -119,6 +122,17 @@ const isFilmyUrl = (value: unknown): value is string => {
     }
 };
 
+const isYoutubeUrl = (value: unknown): value is string => {
+    if (typeof value !== 'string') return false;
+    try {
+        const url = new URL(value);
+        return ['http:', 'https:'].includes(url.protocol) &&
+            ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'].includes(url.hostname);
+    } catch {
+        return false;
+    }
+};
+
 // Athinorama's own movie id, so it stays the same across scrapes and /film/:id links keep working.
 // "/cinema/movie/drakoulas-1004566/" -> "1004566". Falls back to the last part of the url.
 const getAthinoramaMovieId = (url: string): string =>
@@ -130,5 +144,6 @@ export {
     parseDuration,
     parseSchedule,
     isFilmyUrl,
+    isYoutubeUrl,
     getAthinoramaMovieId,
 };

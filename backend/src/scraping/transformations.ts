@@ -5,6 +5,8 @@ import {
     parseDuration,
     parseSchedule,
     getAthinoramaMovieId,
+    isFilmyUrl,
+    isYoutubeUrl,
 } from '../tools.js';
 import type { Cinema, Movie, AthinoramaUrl, SpecialFilm, UpcomingMovie, UpcomingMovieDetails } from '../types.js';
 
@@ -160,32 +162,38 @@ const addTicketLinks = (movies: Movie[], moreTicketLinks: Record<string, string>
     }));
 }
 
-const parseUpcomingLinks = (html_data: string) => {
-    const $ = load(html_data);
-    try {
-        const containers = $('div.amy-shortcode.amy-mv-grid.layout3');
-        const movies = containers.find('div.col-md-15.grid-item');
-        const movieUrls = [] as string[];
-        movies.each((i: number, movie) => {
-            const link = $(movie).find('h3.entry-title').find('a').attr('href');
-            if (link) movieUrls.push(link);
-        });
-        return movieUrls;
-    } catch {
-        console.log('Error @parseUpcomingLinks')
-        return [];
-    }
-}
-
+// The filmy.gr release table is grouped by date: a header row holds only the date
+// in its first cell (e.g. "19 ΝΟΕΜΒΡΙΟΥ 2026", or "ΧΩΡΙΣ ΗΜΕΡΟΜΗΝΙΑ" for no date),
+// and the film rows under it have: poster | "Greek | Original" title | directors | year.
+// The title cell links either to the film page (the link wraps the title) or to a
+// YouTube trailer (a separate "Trailer |►" link after the title).
+// Films without a date are left out.
 const parseUpcomingMovies = (html_data: string) => {
     const $ = load(html_data);
     try {
         const table = $('div.supsystic-tables-wrap');
         const tableRows = table.find('tbody').find('tr');
         const summaryMovies = [] as UpcomingMovie[];
+        let premiere = '';
         tableRows.each((i: number, row) => {
-            const premiere = $(row).children('td:eq(3)').text().trim();
-            let title: string = $(row).children('td:eq(1)').text()
+            const cells = $(row).children('td');
+            const titleCell = cells.eq(1);
+            if (!titleCell.text().trim()) {
+                const header = cells.eq(0).text().trim();
+                if (header) premiere = convertGreekDate(header);
+                return;
+            }
+            if (!premiere) return;
+
+            const links = titleCell.find('a').map((j, a) => $(a).attr('href')?.trim()).get();
+            const url = links.find(isFilmyUrl) ?? null;
+            const trailerUrl = links.find(isYoutubeUrl) ?? null;
+            const posterUrl = cells.eq(0).find('img').attr('src')?.trim() || null;
+
+            // Drop the trailer link's text ("Trailer |►") so it doesn't end up in the title.
+            const titleElement = titleCell.clone();
+            titleElement.find('a').filter((j, a) => isYoutubeUrl($(a).attr('href')?.trim())).remove();
+            let title: string = titleElement.text()
                 .replace('*', '')
                 .replace('(κ.σ.)', '')
                 .replace('|►', '')
@@ -199,11 +207,15 @@ const parseUpcomingMovies = (html_data: string) => {
                 originalTitle = '';
             }
             if (greekTitle === originalTitle) originalTitle = '';
-            const directors = $(row).children('td:eq(2)').text().trim();
-            if (premiere) summaryMovies.push({
-                greekTitle, 
-                originalTitle, 
+            const directors = cells.eq(2).text().trim();
+            summaryMovies.push({
+                greekTitle,
+                originalTitle,
                 directors,
+                premiere,
+                url,
+                trailerUrl,
+                posterUrl,
                 isBrief: true
             });
         });
@@ -233,7 +245,11 @@ const parseUpcomingFilmDetails = (html_data: string): UpcomingMovieDetails => {
             if (tags.length < 4) tags.push($(tag).text().trim());
         })
 
-        const summary = container.find('div.entry-content.e-content').find('div.vc_tta-panels-container').find('em').first().text().trim();
+        // The plot is in the first <em>, next to an image whose <noscript> copy would
+        // otherwise come out as escaped <img> HTML in the text.
+        const summaryElement = container.find('div.entry-content.e-content').find('div.vc_tta-panels-container').find('em').first().clone();
+        summaryElement.find('noscript, img').remove();
+        const summary = summaryElement.text().trim();
         const directors = container.find('p:contains("Σκηνοθεσία")').next().text().trim();
         const premiere = container.find('li:contains("Πρεμιέρα")').text().replace('Πρεμιέρα:', '').trim();
         
@@ -260,7 +276,6 @@ export {
     parseAthinoramaSpecials,
     parseMoreTicketLinks,
     addTicketLinks,
-    parseUpcomingLinks,
     parseUpcomingMovies,
     parseUpcomingFilmDetails,
 };

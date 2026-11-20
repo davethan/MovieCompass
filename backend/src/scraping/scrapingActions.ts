@@ -3,7 +3,6 @@ import {
     extractAthinoramaMovieDetails,
     parseAthinoramaSpecials,
     parseMoreTicketLinks,
-    parseUpcomingLinks,
     parseUpcomingMovies,
     parseUpcomingFilmDetails,
 } from './transformations.js';
@@ -48,12 +47,10 @@ const getMoreTicketLinks = async () => {
     }
 };
 
-const getUpcomingLinks = async () => {
+const getUpcomingMovies = async () => {
     try {
         const response = await request("https://www.filmy.gr/to-be-released-in-greece/");
-        const links = parseUpcomingLinks(response.data);
-        const briefMovies = parseUpcomingMovies(response.data);
-        return { links, briefMovies }
+        return parseUpcomingMovies(response.data);
     } catch (error) {
         console.error("Error fetching flix's upcoming data");
         throw error;
@@ -75,6 +72,6 @@ export {
     getAthinoramaCurrentMovies,
     getAthinoramaSpecials,
     getMoreTicketLinks,
-    getUpcomingLinks,
+    getUpcomingMovies,
     getUpcomingFilmDetails
 };

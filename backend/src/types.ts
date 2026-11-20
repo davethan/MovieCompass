@@ -53,6 +53,13 @@ export type UpcomingMovie = {
   greekTitle: string,
   originalTitle: string,
   directors: string,
+  premiere: string,
+  // filmy.gr page with the film's details, if it has one
+  url: string|null,
+  // YouTube trailer, if the table links one
+  trailerUrl: string|null,
+  // small (150x222) poster from filmy.gr, if the table has one
+  posterUrl: string|null,
   isBrief: boolean
 }
 
