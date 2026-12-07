@@ -145,10 +145,9 @@ a,
   width: 2rem;
 }
 
+// A card like the film cards; the margin keeps a gap above each premiere group.
 .upcoming-group-header {
-  padding-top: 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--gray);
+  margin-top: 1rem;
 }
 
 // filmy.gr posters are 150x222, so they're kept small to stay sharp
@@ -286,6 +285,45 @@ a,
   color: $color-text-dark-light;
 }
 
+// Phone-only bottom navigation (components/TheFooter.vue), hidden while scrolling down.
+$footer-height: 56px;
+
+.theFooter {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  padding-bottom: env(safe-area-inset-bottom);
+  transition: transform 0.25s ease;
+
+  &--hidden {
+    transform: translateY(100%);
+  }
+}
+
+.theFooter__item {
+  flex: 1;
+  height: $footer-height;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  border-radius: 0;
+}
+
+@media (max-width: 767.98px) {
+  .appBody {
+    padding-bottom: calc(#{$footer-height} + env(safe-area-inset-bottom));
+  }
+
+  // Sits above the footer, which is always shown when this button is.
+  .scrollToTopButton {
+    bottom: calc(#{$footer-height} + 40px + env(safe-area-inset-bottom));
+  }
+}
+
 .cinema-details {
   max-width: fit-content;
   margin: auto;
@@ -369,6 +407,17 @@ a,
   .navbar {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
     background-color: var(--color-highlight) !important;
+  }
+
+  // Same look as the header, with the shadow cast upwards.
+  .theFooter {
+    box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+    background-color: var(--color-highlight) !important;
+  }
+
+  .theFooter__item.text-white-50 {
+    color: var(--color-light) !important;
+    opacity: 0.6;
   }
 
   .search-input {

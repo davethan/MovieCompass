@@ -1,7 +1,7 @@
 <template>
   <drawer id="searchDrawer" :modelValue="modelValue" @update:modelValue="closeDrawer" position="right">
     <template #drawerHeader>
-      <h5 class="m-0 text-secondary"><b>Athens Cinemas</b></h5>
+      <h5 class="m-0 text-gradient"><b>Athens Cinemas</b></h5>
     </template>
     <template #drawerBody>
       <search-autocomplete :dataset="moviesStore.MOVIES" :cinemas="moviesStore.CINEMAS" :showInside="false"

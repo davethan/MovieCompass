@@ -27,11 +27,13 @@
 
     <!-- One section per premiere date (filmy.gr releases are on Thursdays, so one per cinema week) -->
     <div class="col-12" v-for="group in upcomingGroups" :key="group.premiere">
-      <div class="upcoming-group-header d-flex flex-wrap align-items-baseline column-gap-3 row-gap-1 mb-3">
-        <h3 class="text-primary m-0">{{ group.title }}</h3>
-        <span class="text-secondary">{{ group.relative }}</span>
-        <div class="tag-outlined ms-auto">
-          {{ group.movies.length }} {{ group.movies.length > 1 ? 'ταινίες' : 'ταινία' }}
+      <div class="upcoming-group-header card film-item-no-hover h-auto mb-3">
+        <div class="card-body d-flex flex-wrap align-items-baseline column-gap-3 row-gap-1">
+          <h3 class="text-primary m-0">{{ group.title }}</h3>
+          <span class="text-secondary">{{ group.relative }}</span>
+          <div class="tag-outlined ms-auto">
+            {{ group.movies.length }} {{ group.movies.length > 1 ? 'ταινίες' : 'ταινία' }}
+          </div>
         </div>
       </div>
       <div class="row g-3">

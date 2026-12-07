@@ -2,21 +2,7 @@
   <drawer id="homeViewDrawer" :modelValue="modelValue" @update:modelValue="closeDrawer">
     <template #drawerHeader>
       <!-- <b>{{ noOfFilteredFilms }}/{{ moviesStore.MOVIES.length }}</b> -->
-      <h5 class="text-secondary m-0 d-none d-md-block"><b>Athens Cinemas</b></h5>
-      <div class="d-flex gap-1 d-md-none">
-        <button class="btn w-100 btn-outline-secondary" @click="goToSpecials">
-          <div class="d-flex gap-1">
-            <div>Specials</div>
-            <i class="bi-arrow-right-short" />
-          </div>
-        </button>
-        <button class="btn w-100 btn-outline-secondary" @click="goToUpcoming">
-          <div class="d-flex gap-1">
-            <div>Προσεχώς</div>
-            <i class="bi-arrow-right-short" />
-          </div>
-        </button>
-      </div>
+      <h5 class="text-gradient m-0"><b>Athens Cinemas</b></h5>
     </template>
     <template #drawerBody>
       <div class="row g-2">
@@ -158,14 +144,12 @@
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router';
 import { computed, ref } from 'vue';
 import { useMoviesStore } from '@/stores/movies';
 import { isEqual } from 'lodash';
 import { toPascalCase } from '@/tools/tools';
 import { formatDuration, formatHour, HOUR_RANGE } from '@/tools/tools';
 
-const router = useRouter();
 const moviesStore = useMoviesStore();
 let temporaryFilters = {};
 
@@ -251,16 +235,6 @@ const handleHourChange = (range) => {
 const closeDrawer = () => {
   emit('update:modelValue', false);
 };
-
-const goToSpecials = () => {
-  router.push({ name: 'Specials' });
-  closeDrawer();
-}
-
-const goToUpcoming = () => {
-  router.push({ name: 'Upcoming' });
-  closeDrawer();
-}
 
 const uniqueCinemaLocations = computed(() => {
   const cinemaLocations = moviesStore.MOVIES.flatMap((film) =>

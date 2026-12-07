@@ -6,6 +6,7 @@
       <div class="appBody">
         <RouterView />
       </div>
+      <TheFooter />
     </div>
   </div>
 </template>
@@ -14,6 +15,7 @@
 import { onMounted, provide, ref } from 'vue';
 import { RouterView } from 'vue-router';
 import TheHeader from '@/components/TheHeader.vue';
+import TheFooter from '@/components/TheFooter.vue';
 import LoadingView from '@/views/LoadingView.vue';
 import { useMoviesStore } from './stores/movies';
 
