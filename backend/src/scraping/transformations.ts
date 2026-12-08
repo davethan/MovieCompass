@@ -8,6 +8,7 @@ import {
     isFilmyUrl,
     isYoutubeUrl,
 } from '../tools.js';
+import { knownCoordinates } from './cinemaCoordinates.js';
 import type { Cinema, Movie, AthinoramaUrl, SpecialFilm, UpcomingMovie, UpcomingMovieDetails } from '../types.js';
 
 const parseAthinoramaMovies = (html_data: string) => {
@@ -23,6 +24,12 @@ const parseAthinoramaMovies = (html_data: string) => {
     });
 
     return athinoramaMovieURLs;
+};
+
+// Athinorama writes coordinates with a decimal comma, e.g. data-lat="37,985052".
+const parseCoordinate = (value: string | undefined): number | undefined => {
+    const number = Number(value?.trim().replace(',', '.'));
+    return value && Number.isFinite(number) && number !== 0 ? number : undefined;
 };
 
 const extractAthinoramaMovieDetails = (html_data: string, id: string, athinoramaLink: string): Movie => {
@@ -71,6 +78,10 @@ const extractAthinoramaMovieDetails = (html_data: string, id: string, athinorama
         else {
             const cinemaTitle = $(locationOrCinema).find('h2.item-title').children('a').text().trim();
             const cinemaAddress = $(locationOrCinema).find('div.title-infos address').first().text().trim() || '';
+            // Coordinates set by hand in cinemaCoordinates.ts win over Athinorama's.
+            const known = knownCoordinates(cinemaTitle, location);
+            const lat = known?.lat ?? parseCoordinate($(locationOrCinema).attr('data-lat'));
+            const lon = known?.lon ?? parseCoordinate($(locationOrCinema).attr('data-lon'));
             const isOutdoor = $(locationOrCinema).children().first().children().first().find('div.tags').text().includes('Θερινός') || false;
             const scheduleLines: string[] = [];
             const timeTables = $(locationOrCinema).children('div.grid.schedule-grid');
@@ -86,6 +97,7 @@ const extractAthinoramaMovieDetails = (html_data: string, id: string, athinorama
                 cinemaAddress,
                 isOutdoor,
                 cinemaSchedule: parseSchedule(withColons),
+                ...(lat !== undefined && lon !== undefined ? { lat, lon } : {}),
             });
         }
     });

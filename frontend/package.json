@@ -16,6 +16,7 @@
     "bootstrap": "^5.3.3",
     "bootstrap-icons": "^1.11.3",
     "date-fns": "^4.1.0",
+    "leaflet": "^1.9.4",
     "lodash": "^4.17.21",
     "pinia": "^3.0.4",
     "sass": "^1.81.0",

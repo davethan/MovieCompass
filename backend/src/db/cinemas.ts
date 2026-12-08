@@ -12,6 +12,10 @@ const toSummary = (row: CinemaRow & { movie_count: number }): CinemaSummary => {
     movieCount: row.movie_count,
   };
   if (row.tickets_url !== null) cinema.ticketsUrl = row.tickets_url;
+  if (row.lat !== null && row.lon !== null) {
+    cinema.lat = row.lat;
+    cinema.lon = row.lon;
+  }
   return cinema;
 };
 

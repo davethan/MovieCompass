@@ -44,6 +44,8 @@ db.exec(`
     address TEXT,
     is_outdoor INTEGER NOT NULL DEFAULT 0,
     tickets_url TEXT,
+    lat REAL,                               -- from Athinorama, for the map
+    lon REAL,
     UNIQUE (name, location)
   );
 
@@ -75,6 +77,13 @@ db.exec(`
 const movieCinemaColumns = db.prepare('PRAGMA table_info(movie_cinemas)').all() as { name: string }[];
 if (!movieCinemaColumns.some(column => column.name === 'raw_schedule')) {
   db.exec('ALTER TABLE movie_cinemas ADD COLUMN raw_schedule TEXT');
+}
+
+// A database file made before the cinema coordinates existed gets the columns added.
+const cinemaColumns = db.prepare('PRAGMA table_info(cinemas)').all() as { name: string }[];
+if (!cinemaColumns.some(column => column.name === 'lat')) {
+  db.exec('ALTER TABLE cinemas ADD COLUMN lat REAL');
+  db.exec('ALTER TABLE cinemas ADD COLUMN lon REAL');
 }
 
 // Runs fn in one transaction, rolling back if it throws.

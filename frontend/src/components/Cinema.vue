@@ -1,5 +1,5 @@
 <template>
-  <div v-if="loading"class="d-flex justify-content-center my-5">
+  <div v-if="loading" class="d-flex justify-content-center my-5">
     <div class="spinner-border text-primary" role="status">
       <span class="visually-hidden">Loading...</span>
     </div>
@@ -80,7 +80,7 @@
 
 <script setup>
 import { useRouter } from 'vue-router';
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import request from '@/http/request';
 import { mapDayName } from '@/tools/tools';
 
@@ -90,6 +90,9 @@ const props = defineProps({
     required: true,
   },
 });
+
+// 'loaded' fires once the cinema (or the "not found" message) is drawn. CinemaMap.vue scrolls to it then.
+const emit = defineEmits(['loaded']);
 
 const router = useRouter();
 
@@ -114,6 +117,8 @@ const loadCinema = async () => {
   if (id !== props.id) return;
   cinema.value = result;
   loading.value = false;
+  await nextTick();
+  emit('loaded');
 }
 
 watch(() => props.id, loadCinema, { immediate: true });

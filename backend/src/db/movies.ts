@@ -14,10 +14,15 @@ const insertMovie = db.prepare(`
   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 // The last value scraped wins for address, outdoor and tickets link.
+// Coordinates are only replaced by new ones, so a page without them doesn't take the cinema off the map.
 const upsertCinema = db.prepare(`
-  INSERT INTO cinemas (name, location, address, is_outdoor, tickets_url) VALUES (?, ?, ?, ?, ?)
+  INSERT INTO cinemas (name, location, address, is_outdoor, tickets_url, lat, lon) VALUES (?, ?, ?, ?, ?, ?, ?)
   ON CONFLICT (name, location) DO UPDATE SET
-    address = excluded.address, is_outdoor = excluded.is_outdoor, tickets_url = excluded.tickets_url
+    address = excluded.address,
+    is_outdoor = excluded.is_outdoor,
+    tickets_url = excluded.tickets_url,
+    lat = COALESCE(excluded.lat, lat),
+    lon = COALESCE(excluded.lon, lon)
   RETURNING id
 `);
 const insertMovieCinema = db.prepare('INSERT OR IGNORE INTO movie_cinemas (movie_id, cinema_id, position, raw_schedule) VALUES (?, ?, ?, ?)');
@@ -57,8 +62,13 @@ const replaceAllMovies = (movies: Movie[]): void => {
 
       movie.cinemas.forEach((cinema, cinemaPosition) => {
         const { id: cinemaId } = upsertCinema.get(
-          cinema.cinema, cinema.cinemaLocation, cinema.cinemaAddress ?? null,
-          cinema.isOutdoor ? 1 : 0, cinema.ticketsUrl ?? null,
+          cinema.cinema,
+          cinema.cinemaLocation,
+          cinema.cinemaAddress ?? null,
+          cinema.isOutdoor ? 1 : 0,
+          cinema.ticketsUrl ?? null,
+          cinema.lat ?? null,
+          cinema.lon ?? null,
         ) as { id: number };
         // parseSchedule returns the scraped text as a plain string when it can't read the times.
         // That string is saved as is, so the frontend shows it instead of an empty schedule.

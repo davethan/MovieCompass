@@ -18,6 +18,8 @@ export type Cinema = {
   isOutdoor: boolean;
   cinemaSchedule: WeeklySchedule | string; // string: the scraped text, when parseSchedule couldn't read it
   ticketsUrl?: string;
+  lat?: number; // from Athinorama's cinema card; missing if it has none
+  lon?: number;
 };
 
 export type Movie = {
@@ -33,7 +35,7 @@ export type Movie = {
   imdbLink: string;
   athinoramaLink: string;
   imageUrl: string;
-  trailer: string;
+  trailer?: string; // YouTube embed URL from the review page; missing if it has none
   cinemas: Cinema[];
   imdbRating?: string; // from the IMDb dataset, e.g. "7.4"; missing if not found
   popularity?: number; // IMDb vote count

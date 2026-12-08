@@ -62,12 +62,24 @@ const router = createRouter({
       },
     },
     {
+      // Uses the cinemas App.vue loads on start, so it can be opened directly.
+      path: '/map',
+      name: 'Map',
+      component: () => import('@/components/CinemaMap.vue'),
+      meta: {
+        isProtected: false,
+      },
+    },
+    {
       path: '/:pathMatch(.*)*',
       redirect: '/',
     },
   ],
   scrollBehavior(to, from, savedPosition) {
-    if (to.name === 'IndividualMovie') {
+    // Picking a pin on the map only changes ?cinema=; CinemaMap.vue scrolls to it itself.
+    if (to.name === 'Map' && from.name === 'Map') {
+      return false
+    } else if (to.name === 'IndividualMovie') {
       setTimeout(() => {
         window.scrollTo({
           top: 0,

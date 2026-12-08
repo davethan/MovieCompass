@@ -25,6 +25,8 @@ export type CinemaRow = {
   address: string | null;
   is_outdoor: number;
   tickets_url: string | null;
+  lat: number | null;
+  lon: number | null;
 };
 
 export type ShowtimeRow = { movie_id: string; cinema_id: number; day: string; time: string };
@@ -36,6 +38,8 @@ export type CinemaSummary = {
   address: string;
   isOutdoor: boolean;
   ticketsUrl?: string;
+  lat?: number; // missing if Athinorama gave no coordinates
+  lon?: number;
   movieCount: number;
 };
 

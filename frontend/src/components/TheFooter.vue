@@ -21,12 +21,13 @@ const specialsStore = useSpecialsStore();
 const upcomingStore = useUpcomingStore();
 
 const pages = computed(() => [
-  { name: 'Specials', title: 'Specials', icon: 'bi-gift-fill', disabled: specialsStore.loadingSpecials },
   { name: 'Home', title: 'Home', icon: 'bi-house-door-fill', disabled: false },
   {
     name: 'Upcoming', title: 'Προσεχώς', icon: 'bi-fast-forward-fill',
     disabled: upcomingStore.loadingUpcoming && !upcomingStore.UPCOMING.length,
   },
+  { name: 'Map', title: 'Χάρτης', icon: 'bi-map-fill', disabled: false },
+  { name: 'Specials', title: 'Specials', icon: 'bi-gift-fill', disabled: specialsStore.loadingSpecials },
 ]);
 
 // Hides while scrolling down, shows again on scrolling up (same feel as the scroll-to-top button).

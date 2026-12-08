@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import { getAthinoramaMovieDetails, getAthinoramaCurrentMovies, getMoreTicketLinks } from './scrapingActions.js';
 import { applyImdbRatings } from './imdbRatings.js';
 import { addTicketLinks } from './transformations.js';
+import { logCinemasWithoutCoordinates } from './cinemaCoordinates.js';
 import { replaceAllMovies, clearMovies, getLastUpdate } from '../db/movies.js';
 import { athensWeekStart } from '../db/time.js';
 import type { Movie, AthinoramaUrl } from '../types.js';
@@ -75,6 +76,7 @@ const cronJob = async (slice?: number): Promise<void> => {
     addTicketLinks(movies, moreTicketLinks);
 
     replaceAllMovies(movies);
+    logCinemasWithoutCoordinates(movies);
 
     console.log(`Success fetching ${movies.length} movies' details`);
     return;

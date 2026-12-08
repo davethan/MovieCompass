@@ -6,7 +6,7 @@
       <h4 class="m-0 cursor-pointer text-gradient" @click="router.push({ name: 'Home' })">Athens Cinemas
       </h4>
     </div>
-    <div class="d-flex gap-3 align-items-center">
+    <div class="d-flex gap-2 align-items-center">
       <div class="d-none d-md-block">
         <icon-button :cssClass="`btn w-100 ${route.name === 'Home' ? 'btn-secondary' : 'btn-outline-secondary'}`"
           title="Home" @click="router.push({ name: 'Home' })" icon="bi bi-house-door-fill" />
@@ -20,6 +20,10 @@
         <icon-button :disabled="upcomingStore.loadingUpcoming && !upcomingStore.UPCOMING.length"
           :cssClass="`btn w-100 ${route.name === 'Upcoming' ? 'btn-secondary' : 'btn-outline-secondary'}`"
           @click="router.push({ name: 'Upcoming' })" title="Προσεχώς" icon="bi bi-fast-forward-fill" />
+      </div>
+      <div class="d-none d-md-block">
+        <icon-button :cssClass="`btn w-100 ${route.name === 'Map' ? 'btn-secondary' : 'btn-outline-secondary'}`"
+          @click="router.push({ name: 'Map' })" title="Χάρτης" icon="bi bi-map-fill" />
       </div>
       <i class="d-lg-none bi bi-search fs-6 cursor-pointer" @click="openSearchDrawer" />
       <search-autocomplete :dataset="moviesStore.MOVIES" :cinemas="moviesStore.CINEMAS" :showInside="true"
