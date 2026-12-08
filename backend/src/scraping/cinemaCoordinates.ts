@@ -8,7 +8,8 @@ const cinemaCoordinates: Record<string, { lat: number; lon: number }> = {
     // Athinorama gives 0,0
     'Σινέ Παράδεισος|ΠΕΙΡΑΙΑΣ & ΠΕΡΙΧΩΡΑ': { lat: 37.9798981, lon: 23.6505888 },
     // Athinorama gives two points on different movie pages, one about 1.4 km off
-    'Νανά Cinemax|ΔΑΦΝΗ - ΑΓ. ΔΗΜΗΤΡΙΟΣ - ΗΛΙΟΥΠΟΛΗ - ΑΡΓΥΡΟΥΠΟΛΗ': { lat: 37.9543805, lon: 23.7368486 },};
+    'Νανά Cinemax|ΔΑΦΝΗ - ΑΓ. ΔΗΜΗΤΡΙΟΣ - ΗΛΙΟΥΠΟΛΗ - ΑΡΓΥΡΟΥΠΟΛΗ': { lat: 37.9543805, lon: 23.7368486 },
+};
 
 const knownCoordinates = (cinema: string, location: string) => cinemaCoordinates[`${cinema}|${location}`];
 
