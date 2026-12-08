@@ -80,8 +80,10 @@ const extractAthinoramaMovieDetails = (html_data: string, id: string, athinorama
             const cinemaAddress = $(locationOrCinema).find('div.title-infos address').first().text().trim() || '';
             // Coordinates set by hand in cinemaCoordinates.ts win over Athinorama's.
             const known = knownCoordinates(cinemaTitle, location);
-            const lat = known?.lat ?? parseCoordinate($(locationOrCinema).attr('data-lat'));
-            const lon = known?.lon ?? parseCoordinate($(locationOrCinema).attr('data-lon'));
+            let lat = known?.lat ?? parseCoordinate($(locationOrCinema).attr('data-lat'));
+            let lon = known?.lon ?? parseCoordinate($(locationOrCinema).attr('data-lon'));
+            // Athinorama sometimes swaps them. In Attica the latitude (~38) is always above the longitude (~23.7).
+            if (lat !== undefined && lon !== undefined && lat < lon) [lat, lon] = [lon, lat];
             const isOutdoor = $(locationOrCinema).children().first().children().first().find('div.tags').text().includes('Θερινός') || false;
             const scheduleLines: string[] = [];
             const timeTables = $(locationOrCinema).children('div.grid.schedule-grid');
